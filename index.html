@@ -1,0 +1,191 @@
+import tkinter as tk
+from tkinter import scrolledtext
+import random
+
+# =========================================================
+# ===== SEVENTEEN WORLD 2023 - 终极演化版 (第一份/共四份) =====
+# =========================================================
+
+WORLD = {
+    "year": 2023,
+    "album": "FML",
+    "title": "SUPER",
+    "player": "次14"
+}
+
+# --- 1. 核心性格数据库 ---
+characters = {
+    "S_COUPS": {"name": "🍒 S.COUPS", "say": ["大家集合。", "今天辛苦了。", "注意安全。", "别迟到。"]},
+    "JEONGHAN": {"name": "👼 JEONGHAN", "say": ["我想到一个办法🙂", "相信我。", "哈哈。", "一起运动吗？"]},
+    "JOSHUA": {"name": "🦌 JOSHUA", "say": ["Good morning.", "Everyone okay?", "Take care.", "今天也很好。"]},
+    "JUN": {"name": "😺 JUN", "say": ["哈哈哈哈。", "这个谐音梗。", "我要拍电影。", "今天吃鱼。"]},
+    "HOSHI": {"name": "🐯 HOSHI", "say": ["虎浪嘿🐯", "我是老虎。", "练舞！！", "Going！！"]},
+    "WONWOO": {"name": "🦊 WONWOO", "say": ["不是。", "游戏吗。", "嗯。", "今天上线。"]},
+    "WOOZI": {"name": "🐱 WOOZI", "say": ["录音。", "在宇宙工厂。", "不去。", "..."]},
+    "THE8": {"name": "🍵 THE8", "say": ["喝茶。", "早点睡。", "保持健康。", "心静自然凉。"]},
+    "MINGYU": {"name": "🐶 MINGYU", "say": ["我请客。", "开心一点😊", "没关系。", "我们一起。"]},
+    "DK": {"name": "🍊 DK", "say": ["有人吗🥺", "哈哈哈哈哈哈", "今天真的好开心。", "我想大家了。"]},
+    "SEUNGKWAN": {"name": "🍊 SEUNGKWAN", "say": ["哈哈哈哈。", "大家今天怎么样。", "我要笑死了。", "今天有点感性。"]},
+    "VERNON": {"name": "🐻‍❄️ VERNON", "say": ["想吃饭的去8楼。", "想吃饭的去8楼。", "今天云很好。", "嗯。"]},
+    "DINO": {"name": "🦖 DINO", "say": ["铁人大叔来了。", "哥！！", "今天谁请客。", "我想吃烤肉。"]}
+}# =========================================================
+# ===== SEVENTEEN WORLD 2023 - 终极演化版 (第二份/共四份) =====
+# =========================================================
+
+# --- 2. 数据映射与剧本场景 ---
+id_map = {
+    "S.COUPS": "S_COUPS", "JEONGHAN": "JEONGHAN", "JOSHUA": "JOSHUA", "JUN": "JUN",
+    "HOSHI": "HOSHI", "WONWOO": "WONWOO", "WOOZI": "WOOZI", "THE8": "THE8",
+    "MINGYU": "MINGYU", "DK": "DK", "SEUNGKWAN": "SEUNGKWAN", "VERNON": "VERNON", "DINO": "DINO"
+}
+
+life_events = {
+    "morning": [("DK", "早安🥺"), ("JOSHUA", "Good morning ☀️"), ("THE8", "今天也要照顾好身体，记得喝温水。")],
+    "lunch": [("VERNON", "想吃饭的去8楼。"), ("MINGYU", "今天谁吃饭？我做！"), ("DINO", "我想吃肉。")],
+    "afternoon": [("S.COUPS", "下午行程准备。"), ("HOSHI", "练舞开始！"), ("WOOZI", "在工作室了。")],
+    "night": [("SEUNGKWAN", "大家今天辛苦了。"), ("THE8", "早点休息。"), ("WOOZI", "还在宇宙工厂。")]
+}
+
+going_episodes = ["黑手党", "TTT", "Don't Lie", "NANA TOUR"]
+dorm_rooms = {"WOOZI": "宇宙工厂", "HOSHI": "练习室", "THE8": "茶室", "MINGYU": "厨房", "VERNON": "客厅", "DK": "沙发", "DINO": "游戏房"}
+
+# --- 3. 成员对象与条件反射 ---
+class MemberObj:
+    def __init__(self, internal_id):
+        self.internal_id = internal_id
+        self.key = id_map[internal_id]
+        self.data = characters[self.key]
+        self.name = self.data["name"]
+
+    def idle_speak(self):
+        return random.choice(self.data["say"])
+
+    def reply(self, last_text):
+        if self.internal_id == "HOSHI" and "老虎" in last_text: return "虎浪嘿🐯"
+        if self.internal_id == "JEONGHAN" and "骗" in last_text: return "我可什么都没做🙂"
+        if self.internal_id == "THE8" and any(w in last_text for w in ["茶", "急"]): return "静下心来，一起喝杯茶吧。"
+        if self.internal_id == "WOOZI" and "出去玩" in last_text: return "不去。"
+        if self.internal_id == "MINGYU" and any(w in last_text for w in ["难过", "累"]): return "没关系，我们都在。我做饭给你吃！"
+        if self.internal_id == "VERNON" and any(w in last_text for w in ["感动", "吃", "饿"]): return "想吃饭的去8楼。"
+        return self.idle_speak()
+
+members_list = {name: MemberObj(name) for name in id_map.keys()}# =========================================================
+# ===== SEVENTEEN WORLD 2023 - 终极演化版 (第三份/共四份) =====
+# =========================================================
+
+# --- 4. 核心 UI 构建 ---
+root = tk.Tk()
+root.title(f"SEVENTEEN 💎 {WORLD['year']} {WORLD['album']} ERA")
+root.geometry("450x780")
+root.configure(bg="#ECECEC")
+
+chat = scrolledtext.ScrolledText(root, wrap=tk.WORD, font=("微软雅黑", 11), bg="white")
+chat.pack(fill="both", expand=True, padx=10, pady=10)
+
+chat.tag_config("member", foreground="#F5A3C7")
+chat.tag_config("player", foreground="#5A8BFF", font=("微软雅黑", 11, "bold"))
+chat.tag_config("system", foreground="#A0A0A0", justify="center")
+chat.tag_config("world", foreground="#8A2BE2", justify="center")
+
+def add_msg(tag, name, msg):
+    chat.insert(tk.END, f"{name}\n", tag)
+    chat.insert(tk.END, f"{msg}\n\n")
+    chat.see(tk.END)
+
+# --- 5. 世界引擎 (World Engine) 线性时间管理 ---
+class WorldEngine:
+    def __init__(self):
+        self.time_stages = ["morning", "lunch", "afternoon", "night"]
+        self.current_stage_idx = 0
+        self.tick_count = 0
+
+    def get_stage(self):
+        return self.time_stages[self.current_stage_idx]
+
+    def advance_time(self):
+        self.current_stage_idx = (self.current_stage_idx + 1) % 4
+        stage_names = {"morning": "清晨", "lunch": "午休", "afternoon": "下午", "night": "夜晚"}
+        add_msg("system", "──────────", f"🕒 时间流逝：现在是 {stage_names[self.get_stage()]} \n──────────")
+
+    def run_tick(self):
+        self.tick_count += 1
+        
+        # 每触发4次随机事件，推进一次时间段
+        if self.tick_count % 4 == 0:
+            self.advance_time()
+            for name, msg in random.sample(life_events[self.get_stage()], k=2):
+                root.after(random.randint(500, 1500), add_msg, "member", members_list[name].name, msg)
+        else:
+            event_type = random.choice(["going", "dorm", "jeonghan_mischief", "the8_tea", "idle", "idle"])
+            
+            if event_type == "going" and self.get_stage() == "afternoon":
+                topic = random.choice(going_episodes)
+                add_msg("system", "🎬 行程公告", f"Going Seventeen 拍摄准备 - {topic}特辑")
+                add_msg("member", members_list["S.COUPS"].name, f"大家，准备拍 {topic} 了。")
+                if topic == "黑手党":
+                    add_msg("member", members_list["WONWOO"].name, "顺荣绝对是黑手党。")
+            
+            elif event_type == "jeonghan_mischief":
+                add_msg("system", "👼 突发事件", "净汉的恶作剧时间")
+                add_msg("member", members_list["JEONGHAN"].name, "Dino 呀，哥给你准备了礼物🙂")
+                add_msg("member", members_list["DINO"].name, "哥，我不敢要...")
+                
+            elif event_type == "the8_tea":
+                add_msg("member", members_list["THE8"].name, f"{WORLD['player']}，我泡了普洱，要一起来茶室冥想吗？")
+                add_msg("member", members_list["JUN"].name, "我带辣条去！")
+
+            elif event_type == "dorm":
+                name = random.choice(list(dorm_rooms.keys()))
+                add_msg("member", members_list[name].name, f"我在{dorm_rooms[name]}。")
+                
+            else:
+                m = random.choice(list(members_list.values()))
+                add_msg("member", m.name, m.idle_speak())
+
+        root.after(random.randint(7000, 12000), self.run_tick)
+# =========================================================
+# ===== SEVENTEEN WORLD 2023 - 终极演化版 (第四份/共四份) =====
+# =========================================================
+
+# --- 6. 玩家发送与连击系统 ---
+def send_msg(event=None):
+    text = entry.get().strip()
+    if text == "": return
+    
+    add_msg("player", f"💎 {WORLD['player']}", text)
+    entry.delete(0, tk.END)
+    root.after(600, process_reply, text)
+
+def process_reply(text):
+    triggered = False
+    if "参加going" in text or "想去" in text:
+        add_msg("member", members_list["S.COUPS"].name, "必须的，位置留好了。")
+        add_msg("member", members_list["JEONGHAN"].name, "来跟我一队🙂")
+        triggered = True
+    elif "累" in text or "难过" in text:
+        add_msg("member", members_list["MINGYU"].name, "没关系，我们都在。")
+        add_msg("member", members_list["DK"].name, "抱抱🥺")
+        triggered = True
+
+    if not triggered:
+        responders = random.sample(list(members_list.values()), random.randint(1, 2))
+        for i, m in enumerate(responders):
+            root.after(i * 800, add_msg, "member", m.name, m.reply(text))
+
+# --- 7. UI 底部布局与初始化 ---
+bottom = tk.Frame(root, bg="#ECECEC")
+bottom.pack(fill="x", side="bottom")
+
+entry = tk.Entry(bottom, font=("微软雅黑", 11))
+entry.pack(side="left", fill="x", expand=True, padx=8, pady=8)
+entry.bind("<Return>", send_msg)
+
+button = tk.Button(bottom, text="发送", command=send_msg, bg="#FFE66D", font=("微软雅黑", 10, "bold"))
+button.pack(side="right", padx=8, pady=8)
+
+intro = f"=== SEVENTEEN WORLD ===\nYear: {WORLD['year']} | Album: {WORLD['album']}\n欢迎回家，{WORLD['player']}。\n世界开始运转..."
+add_msg("world", "──────────", intro)
+
+root.after(3000, engine.run_tick)
+root.mainloop()
+engine = WorldEngine()
